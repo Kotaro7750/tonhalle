@@ -130,12 +130,13 @@ async fn serve_with_scan(
 pub(crate) fn build_app(api: Router, cors_origin: Option<HeaderValue>) -> Router {
     let mut app = Router::new()
         .nest("/api/v0", api)
-        .route("/health", get(|| async { "OK" }))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().level(tracing::Level::INFO))
                 .on_response(DefaultOnResponse::new().level(tracing::Level::INFO)),
-        );
+        )
+        // Register health checks after the tracing layer to exclude them from access logs.
+        .route("/health", get(|| async { "OK" }));
 
     if let Some(origin) = cors_origin {
         app = app.layer(
