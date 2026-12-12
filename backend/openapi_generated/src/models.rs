@@ -770,36 +770,15 @@ pub struct AudioFile {
     )]
     pub id: String,
 
-    /// 音源のContent-Type
-    /// Note: inline enums are not fully supported by openapi-generator
-    #[serde(rename = "mediaType")]
-    #[validate(custom(function = "check_xss_string"))]
-    pub media_type: String,
-
     /// 実際の音源データを配信するURL
     #[serde(rename = "playbackUrl")]
     #[validate(custom(function = "check_xss_string"))]
     pub playback_url: String,
 
-    /// サンプルレート（Hz）
-    #[serde(rename = "sampleRate")]
-    #[validate(range(min = 1u32))]
-    pub sample_rate: u32,
-
-    /// ビット深度（bit）。取得できない形式ではnull
-    #[serde(rename = "bitDepth")]
-    #[validate(range(min = 1u32))]
-    pub bit_depth: Nullable<u32>,
-
-    /// チャンネル数
-    #[serde(rename = "channels")]
-    #[validate(range(min = 1u32))]
-    pub channels: u32,
-
-    /// ビットレート（bit/s）。取得できない場合はnull
-    #[serde(rename = "bitrate")]
-    #[validate(range(min = 1u32))]
-    pub bitrate: Nullable<u32>,
+    /// 音源データの技術情報
+    #[serde(rename = "spec")]
+    #[validate(nested)]
+    pub spec: models::AudioFileSpec,
 }
 
 lazy_static::lazy_static! {
@@ -808,23 +787,11 @@ lazy_static::lazy_static! {
 
 impl AudioFile {
     #[allow(clippy::new_without_default, clippy::too_many_arguments)]
-    pub fn new(
-        id: String,
-        media_type: String,
-        playback_url: String,
-        sample_rate: u32,
-        bit_depth: Nullable<u32>,
-        channels: u32,
-        bitrate: Nullable<u32>,
-    ) -> AudioFile {
+    pub fn new(id: String, playback_url: String, spec: models::AudioFileSpec) -> AudioFile {
         AudioFile {
             id,
-            media_type,
             playback_url,
-            sample_rate,
-            bit_depth,
-            channels,
-            bitrate,
+            spec,
         }
     }
 }
@@ -837,26 +804,9 @@ impl std::fmt::Display for AudioFile {
         let params: Vec<Option<String>> = vec![
             Some("id".to_string()),
             Some(self.id.to_string()),
-            Some("mediaType".to_string()),
-            Some(self.media_type.to_string()),
             Some("playbackUrl".to_string()),
             Some(self.playback_url.to_string()),
-            Some("sampleRate".to_string()),
-            Some(self.sample_rate.to_string()),
-            Some("bitDepth".to_string()),
-            Some(
-                self.bit_depth
-                    .as_ref()
-                    .map_or("null".to_string(), |x| x.to_string()),
-            ),
-            Some("channels".to_string()),
-            Some(self.channels.to_string()),
-            Some("bitrate".to_string()),
-            Some(
-                self.bitrate
-                    .as_ref()
-                    .map_or("null".to_string(), |x| x.to_string()),
-            ),
+            // Skipping spec in query parameter serialization
         ];
 
         write!(
@@ -879,12 +829,8 @@ impl std::str::FromStr for AudioFile {
         #[allow(dead_code)]
         struct IntermediateRep {
             pub id: Vec<String>,
-            pub media_type: Vec<String>,
             pub playback_url: Vec<String>,
-            pub sample_rate: Vec<u32>,
-            pub bit_depth: Vec<u32>,
-            pub channels: Vec<u32>,
-            pub bitrate: Vec<u32>,
+            pub spec: Vec<models::AudioFileSpec>,
         }
 
         let mut intermediate_rep = IntermediateRep::default();
@@ -911,33 +857,14 @@ impl std::str::FromStr for AudioFile {
                         <String as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
                     ),
                     #[allow(clippy::redundant_clone)]
-                    "mediaType" => intermediate_rep.media_type.push(
-                        <String as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
-                    ),
-                    #[allow(clippy::redundant_clone)]
                     "playbackUrl" => intermediate_rep.playback_url.push(
                         <String as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
                     ),
                     #[allow(clippy::redundant_clone)]
-                    "sampleRate" => intermediate_rep.sample_rate.push(
-                        <u32 as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
+                    "spec" => intermediate_rep.spec.push(
+                        <models::AudioFileSpec as std::str::FromStr>::from_str(val)
+                            .map_err(|x| x.to_string())?,
                     ),
-                    "bitDepth" => {
-                        return std::result::Result::Err(
-                            "Parsing a nullable type in this style is not supported in AudioFile"
-                                .to_string(),
-                        );
-                    }
-                    #[allow(clippy::redundant_clone)]
-                    "channels" => intermediate_rep.channels.push(
-                        <u32 as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
-                    ),
-                    "bitrate" => {
-                        return std::result::Result::Err(
-                            "Parsing a nullable type in this style is not supported in AudioFile"
-                                .to_string(),
-                        );
-                    }
                     _ => {
                         return std::result::Result::Err(
                             "Unexpected key while parsing AudioFile".to_string(),
@@ -957,32 +884,16 @@ impl std::str::FromStr for AudioFile {
                 .into_iter()
                 .next()
                 .ok_or_else(|| "id missing in AudioFile".to_string())?,
-            media_type: intermediate_rep
-                .media_type
-                .into_iter()
-                .next()
-                .ok_or_else(|| "mediaType missing in AudioFile".to_string())?,
             playback_url: intermediate_rep
                 .playback_url
                 .into_iter()
                 .next()
                 .ok_or_else(|| "playbackUrl missing in AudioFile".to_string())?,
-            sample_rate: intermediate_rep
-                .sample_rate
+            spec: intermediate_rep
+                .spec
                 .into_iter()
                 .next()
-                .ok_or_else(|| "sampleRate missing in AudioFile".to_string())?,
-            bit_depth: std::result::Result::Err(
-                "Nullable types not supported in AudioFile".to_string(),
-            )?,
-            channels: intermediate_rep
-                .channels
-                .into_iter()
-                .next()
-                .ok_or_else(|| "channels missing in AudioFile".to_string())?,
-            bitrate: std::result::Result::Err(
-                "Nullable types not supported in AudioFile".to_string(),
-            )?,
+                .ok_or_else(|| "spec missing in AudioFile".to_string())?,
         })
     }
 }
@@ -1075,6 +986,228 @@ impl std::ops::Deref for AudioFileId {
 impl std::ops::DerefMut for AudioFileId {
     fn deref_mut(&mut self) -> &mut String {
         &mut self.0
+    }
+}
+
+/// 音源データの技術情報
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, validator::Validate)]
+#[cfg_attr(feature = "conversion", derive(frunk::LabelledGeneric))]
+pub struct AudioFileSpec {
+    /// 音源のContent-Type
+    /// Note: inline enums are not fully supported by openapi-generator
+    #[serde(rename = "mediaType")]
+    #[validate(custom(function = "check_xss_string"))]
+    pub media_type: String,
+
+    /// サンプルレート（Hz）
+    #[serde(rename = "sampleRate")]
+    #[validate(range(min = 1u32))]
+    pub sample_rate: u32,
+
+    /// ビット深度（bit）。取得できない形式ではnull
+    #[serde(rename = "bitDepth")]
+    #[validate(range(min = 1u32))]
+    pub bit_depth: Nullable<u32>,
+
+    /// チャンネル数
+    #[serde(rename = "channels")]
+    #[validate(range(min = 1u32))]
+    pub channels: u32,
+
+    /// ビットレート（bit/s）。取得できない場合はnull
+    #[serde(rename = "bitrate")]
+    #[validate(range(min = 1u32))]
+    pub bitrate: Nullable<u32>,
+}
+
+impl AudioFileSpec {
+    #[allow(clippy::new_without_default, clippy::too_many_arguments)]
+    pub fn new(
+        media_type: String,
+        sample_rate: u32,
+        bit_depth: Nullable<u32>,
+        channels: u32,
+        bitrate: Nullable<u32>,
+    ) -> AudioFileSpec {
+        AudioFileSpec {
+            media_type,
+            sample_rate,
+            bit_depth,
+            channels,
+            bitrate,
+        }
+    }
+}
+
+/// Converts the AudioFileSpec value to the Query Parameters representation (style=form, explode=false)
+/// specified in https://swagger.io/docs/specification/serialization/
+/// Should be implemented in a serde serializer
+impl std::fmt::Display for AudioFileSpec {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let params: Vec<Option<String>> = vec![
+            Some("mediaType".to_string()),
+            Some(self.media_type.to_string()),
+            Some("sampleRate".to_string()),
+            Some(self.sample_rate.to_string()),
+            Some("bitDepth".to_string()),
+            Some(
+                self.bit_depth
+                    .as_ref()
+                    .map_or("null".to_string(), |x| x.to_string()),
+            ),
+            Some("channels".to_string()),
+            Some(self.channels.to_string()),
+            Some("bitrate".to_string()),
+            Some(
+                self.bitrate
+                    .as_ref()
+                    .map_or("null".to_string(), |x| x.to_string()),
+            ),
+        ];
+
+        write!(
+            f,
+            "{}",
+            params.into_iter().flatten().collect::<Vec<_>>().join(",")
+        )
+    }
+}
+
+/// Converts Query Parameters representation (style=form, explode=false) to a AudioFileSpec value
+/// as specified in https://swagger.io/docs/specification/serialization/
+/// Should be implemented in a serde deserializer
+impl std::str::FromStr for AudioFileSpec {
+    type Err = String;
+
+    fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
+        /// An intermediate representation of the struct to use for parsing.
+        #[derive(Default)]
+        #[allow(dead_code)]
+        struct IntermediateRep {
+            pub media_type: Vec<String>,
+            pub sample_rate: Vec<u32>,
+            pub bit_depth: Vec<u32>,
+            pub channels: Vec<u32>,
+            pub bitrate: Vec<u32>,
+        }
+
+        let mut intermediate_rep = IntermediateRep::default();
+
+        // Parse into intermediate representation
+        let mut string_iter = s.split(',');
+        let mut key_result = string_iter.next();
+
+        while key_result.is_some() {
+            let val = match string_iter.next() {
+                Some(x) => x,
+                None => {
+                    return std::result::Result::Err(
+                        "Missing value while parsing AudioFileSpec".to_string(),
+                    );
+                }
+            };
+
+            if let Some(key) = key_result {
+                #[allow(clippy::match_single_binding)]
+                match key {
+                    #[allow(clippy::redundant_clone)]
+                    "mediaType" => intermediate_rep.media_type.push(
+                        <String as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
+                    ),
+                    #[allow(clippy::redundant_clone)]
+                    "sampleRate" => intermediate_rep.sample_rate.push(
+                        <u32 as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
+                    ),
+                    "bitDepth" => return std::result::Result::Err(
+                        "Parsing a nullable type in this style is not supported in AudioFileSpec"
+                            .to_string(),
+                    ),
+                    #[allow(clippy::redundant_clone)]
+                    "channels" => intermediate_rep.channels.push(
+                        <u32 as std::str::FromStr>::from_str(val).map_err(|x| x.to_string())?,
+                    ),
+                    "bitrate" => return std::result::Result::Err(
+                        "Parsing a nullable type in this style is not supported in AudioFileSpec"
+                            .to_string(),
+                    ),
+                    _ => {
+                        return std::result::Result::Err(
+                            "Unexpected key while parsing AudioFileSpec".to_string(),
+                        );
+                    }
+                }
+            }
+
+            // Get the next key
+            key_result = string_iter.next();
+        }
+
+        // Use the intermediate representation to return the struct
+        std::result::Result::Ok(AudioFileSpec {
+            media_type: intermediate_rep
+                .media_type
+                .into_iter()
+                .next()
+                .ok_or_else(|| "mediaType missing in AudioFileSpec".to_string())?,
+            sample_rate: intermediate_rep
+                .sample_rate
+                .into_iter()
+                .next()
+                .ok_or_else(|| "sampleRate missing in AudioFileSpec".to_string())?,
+            bit_depth: std::result::Result::Err(
+                "Nullable types not supported in AudioFileSpec".to_string(),
+            )?,
+            channels: intermediate_rep
+                .channels
+                .into_iter()
+                .next()
+                .ok_or_else(|| "channels missing in AudioFileSpec".to_string())?,
+            bitrate: std::result::Result::Err(
+                "Nullable types not supported in AudioFileSpec".to_string(),
+            )?,
+        })
+    }
+}
+
+// Methods for converting between header::IntoHeaderValue<AudioFileSpec> and HeaderValue
+
+#[cfg(feature = "server")]
+impl std::convert::TryFrom<header::IntoHeaderValue<AudioFileSpec>> for HeaderValue {
+    type Error = String;
+
+    fn try_from(
+        hdr_value: header::IntoHeaderValue<AudioFileSpec>,
+    ) -> std::result::Result<Self, Self::Error> {
+        let hdr_value = hdr_value.to_string();
+        match HeaderValue::from_str(&hdr_value) {
+            std::result::Result::Ok(value) => std::result::Result::Ok(value),
+            std::result::Result::Err(e) => std::result::Result::Err(format!(
+                r#"Invalid header value for AudioFileSpec - value: {hdr_value} is invalid {e}"#
+            )),
+        }
+    }
+}
+
+#[cfg(feature = "server")]
+impl std::convert::TryFrom<HeaderValue> for header::IntoHeaderValue<AudioFileSpec> {
+    type Error = String;
+
+    fn try_from(hdr_value: HeaderValue) -> std::result::Result<Self, Self::Error> {
+        match hdr_value.to_str() {
+            std::result::Result::Ok(value) => {
+                match <AudioFileSpec as std::str::FromStr>::from_str(value) {
+                    std::result::Result::Ok(value) => {
+                        std::result::Result::Ok(header::IntoHeaderValue(value))
+                    }
+                    std::result::Result::Err(err) => std::result::Result::Err(format!(
+                        r#"Unable to convert header value '{value}' into AudioFileSpec - {err}"#
+                    )),
+                }
+            }
+            std::result::Result::Err(e) => std::result::Result::Err(format!(
+                r#"Unable to convert header: {hdr_value:?} to string: {e}"#
+            )),
+        }
     }
 }
 
@@ -3523,6 +3656,10 @@ pub struct TrackSummary {
     #[serde(rename = "artistCredits")]
     #[validate(length(min = 1), nested)]
     pub artist_credits: Vec<models::ArtistCredit>,
+
+    #[serde(rename = "originalAudioSpec")]
+    #[validate(nested)]
+    pub original_audio_spec: models::AudioFileSpec,
 }
 
 lazy_static::lazy_static! {
@@ -3542,6 +3679,7 @@ impl TrackSummary {
         track_number: u32,
         duration_ms: Nullable<u32>,
         artist_credits: Vec<models::ArtistCredit>,
+        original_audio_spec: models::AudioFileSpec,
     ) -> TrackSummary {
         TrackSummary {
             id,
@@ -3551,6 +3689,7 @@ impl TrackSummary {
             track_number,
             duration_ms,
             artist_credits,
+            original_audio_spec,
         }
     }
 }
@@ -3578,6 +3717,8 @@ impl std::fmt::Display for TrackSummary {
                     .map_or("null".to_string(), |x| x.to_string()),
             ),
             // Skipping artistCredits in query parameter serialization
+
+            // Skipping originalAudioSpec in query parameter serialization
         ];
 
         write!(
@@ -3606,6 +3747,7 @@ impl std::str::FromStr for TrackSummary {
             pub track_number: Vec<u32>,
             pub duration_ms: Vec<u32>,
             pub artist_credits: Vec<Vec<models::ArtistCredit>>,
+            pub original_audio_spec: Vec<models::AudioFileSpec>,
         }
 
         let mut intermediate_rep = IntermediateRep::default();
@@ -3657,6 +3799,11 @@ impl std::str::FromStr for TrackSummary {
                                 .to_string(),
                         );
                     }
+                    #[allow(clippy::redundant_clone)]
+                    "originalAudioSpec" => intermediate_rep.original_audio_spec.push(
+                        <models::AudioFileSpec as std::str::FromStr>::from_str(val)
+                            .map_err(|x| x.to_string())?,
+                    ),
                     _ => {
                         return std::result::Result::Err(
                             "Unexpected key while parsing TrackSummary".to_string(),
@@ -3704,6 +3851,11 @@ impl std::str::FromStr for TrackSummary {
                 .into_iter()
                 .next()
                 .ok_or_else(|| "artistCredits missing in TrackSummary".to_string())?,
+            original_audio_spec: intermediate_rep
+                .original_audio_spec
+                .into_iter()
+                .next()
+                .ok_or_else(|| "originalAudioSpec missing in TrackSummary".to_string())?,
         })
     }
 }

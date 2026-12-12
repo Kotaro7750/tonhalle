@@ -4,8 +4,14 @@ use domain::artist_credit::ArtistCredit;
 use tonhalle_api::{models, types::Nullable};
 
 use crate::{
-    domain,
-    domain::primitive::{audio_file::AudioFile, release::Release, track::Track},
+    domain::{
+        self,
+        primitive::{
+            audio_file::{AudioFile, AudioProperties},
+            release::Release,
+            track::Track,
+        },
+    },
     port::metadata_index,
 };
 
@@ -67,6 +73,7 @@ impl From<&Track> for models::TrackSummary {
                 .duration_ms()
                 .map_or(Nullable::Null, Nullable::Present),
             artist_credits: value.artist_credits().iter().map(Into::into).collect(),
+            original_audio_spec: value.original_audio_file().properties().clone().into(),
         }
     }
 }
@@ -94,12 +101,8 @@ impl From<&AudioFile> for models::AudioFile {
     fn from(value: &AudioFile) -> Self {
         Self {
             id: value.id().to_string(),
-            media_type: value.properties().media_type().as_str().into(),
             playback_url: value.playback_url().as_str().to_owned(),
-            sample_rate: value.properties().sample_rate(),
-            bit_depth: value.properties().bit_depth().map_or(Nullable::Null, Nullable::Present),
-            channels: value.properties().channels(),
-            bitrate: value.properties().bitrate().map_or(Nullable::Null, Nullable::Present),
+            spec: value.properties().clone().into(),
         }
     }
 }
@@ -130,6 +133,19 @@ impl From<metadata_index::ArtistPage> for models::ArtistPage {
         Self {
             items: value.items().iter().map(Into::into).collect(),
             next_cursor: value.next_cursor().map(str::to_owned),
+        }
+    }
+}
+
+impl From<AudioProperties> for models::AudioFileSpec {
+    /// Converts audio properties to a specification for playback.
+    fn from(value: AudioProperties) -> Self {
+        Self {
+            media_type: value.media_type().as_str().into(),
+            sample_rate: value.sample_rate(),
+            bit_depth: value.bit_depth().map_or(Nullable::Null, Nullable::Present),
+            channels: value.channels(),
+            bitrate: value.bitrate().map_or(Nullable::Null, Nullable::Present),
         }
     }
 }
@@ -186,8 +202,14 @@ mod tests {
             );
             let result = to_value(models::AudioFile::from(&audio)).unwrap();
 
-            assert_eq!(result.get("bitDepth"), Some(&to_value(bit_depth).unwrap()));
-            assert_eq!(result.get("bitrate"), Some(&to_value(bitrate).unwrap()));
+            assert_eq!(
+                result.pointer("/spec/bitDepth"),
+                Some(&to_value(bit_depth).unwrap())
+            );
+            assert_eq!(
+                result.pointer("/spec/bitrate"),
+                Some(&to_value(bitrate).unwrap())
+            );
         }
     }
 
