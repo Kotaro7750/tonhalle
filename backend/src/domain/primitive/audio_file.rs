@@ -72,11 +72,15 @@ pub(crate) enum AudioFileValidationError {
 }
 
 /// The retained identity, storage location, and playback properties of an audio file.
-#[derive(Debug, Clone)]
+#[derive(getset::CopyGetters, getset::Getters, Debug, Clone)]
 pub(crate) struct AudioFile {
+    #[getset(get_copy = "pub(crate)")]
     id: AudioFileId,
+    #[getset(get = "pub(crate)")]
     object_key: String,
+    #[getset(get = "pub(crate)")]
     playback_url: Url,
+    #[getset(get = "pub(crate)")]
     properties: AudioProperties,
 }
 
@@ -114,46 +118,6 @@ impl AudioFile {
             playback_url,
             properties,
         }
-    }
-
-    /// Retains the UUID issued when the audio file was stored.
-    pub(crate) fn id(&self) -> AudioFileId {
-        self.id
-    }
-
-    /// Locates the original audio in music storage.
-    pub(crate) fn object_key(&self) -> &str {
-        &self.object_key
-    }
-
-    /// Provides the external delivery URL for this audio file.
-    pub(crate) fn playback_url(&self) -> &Url {
-        &self.playback_url
-    }
-
-    /// Provides the detected audio content type.
-    pub(crate) fn media_type(&self) -> MediaType {
-        self.properties.media_type()
-    }
-
-    /// Provides the decoded sampling frequency in hertz.
-    pub(crate) fn sample_rate(&self) -> u32 {
-        self.properties.sample_rate()
-    }
-
-    /// Provides the number of bits used for each audio sample.
-    pub(crate) fn bit_depth(&self) -> Option<u32> {
-        self.properties.bit_depth()
-    }
-
-    /// Provides the channel count used to describe playback.
-    pub(crate) fn channels(&self) -> u32 {
-        self.properties.channels()
-    }
-
-    /// Provides the audio bitrate in bits per second.
-    pub(crate) fn bitrate(&self) -> Option<u32> {
-        self.properties.bitrate()
     }
 }
 
@@ -254,6 +218,6 @@ mod tests {
         assert_eq!(audio.id(), id);
         assert_eq!(audio.object_key(), "audio.wav");
         assert_eq!(audio.playback_url(), &url);
-        assert_eq!(audio.bitrate(), Some(1411200));
+        assert_eq!(audio.properties().bitrate(), Some(1411200));
     }
 }

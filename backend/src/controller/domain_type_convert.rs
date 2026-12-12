@@ -94,12 +94,12 @@ impl From<&AudioFile> for models::AudioFile {
     fn from(value: &AudioFile) -> Self {
         Self {
             id: value.id().to_string(),
-            media_type: value.media_type().as_str().into(),
+            media_type: value.properties().media_type().as_str().into(),
             playback_url: value.playback_url().as_str().to_owned(),
-            sample_rate: value.sample_rate(),
-            bit_depth: value.bit_depth().map_or(Nullable::Null, Nullable::Present),
-            channels: value.channels(),
-            bitrate: value.bitrate().map_or(Nullable::Null, Nullable::Present),
+            sample_rate: value.properties().sample_rate(),
+            bit_depth: value.properties().bit_depth().map_or(Nullable::Null, Nullable::Present),
+            channels: value.properties().channels(),
+            bitrate: value.properties().bitrate().map_or(Nullable::Null, Nullable::Present),
         }
     }
 }
