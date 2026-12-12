@@ -1,7 +1,7 @@
 openapi: "3.1.0"
 info:
   title: "Tonhalle API"
-  version: "0.4.0"
+  version: "0.5.0"
   license:
     name: "MIT"
     identifier: "MIT"
@@ -265,6 +265,12 @@ paths:
                           - artistId: "artist-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
                             name: "Example Artist"
                             joinPhrase: null
+                        originalAudioSpec:
+                          mediaType: "audio/wav"
+                          sampleRate: 44100
+                          bitDepth: 16
+                          channels: 2
+                          bitrate: 1411200
         "400":
           "$ref": "#/components/responses/BadRequest"
         "404":
@@ -305,12 +311,13 @@ paths:
                         joinPhrase: null
                     originalAudioFile:
                       id: "2f1c75fc-55de-4d4b-8992-76050f65dff0"
-                      mediaType: "audio/wav"
                       playbackUrl: "https://media.example.com/original.wav"
-                      sampleRate: 44100
-                      bitDepth: 16
-                      channels: 2
-                      bitrate: 1411200
+                      spec:
+                        mediaType: "audio/wav"
+                        sampleRate: 44100
+                        bitDepth: 16
+                        channels: 2
+                        bitrate: 1411200
         "400":
           "$ref": "#/components/responses/BadRequest"
         "404":
@@ -496,6 +503,37 @@ components:
             次のアーティストとの連結句。
             アーティストクレジットが単一要素の場合はnullとする。
       description: "表示順に並べるアーティストクレジットの1要素"
+    AudioFileSpec:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "mediaType"
+        - "sampleRate"
+        - "bitDepth"
+        - "channels"
+        - "bitrate"
+      properties:
+        mediaType:
+          type: "string"
+          enum: ["audio/wav", "audio/flac", "audio/aac", "audio/mp4", "audio/ogg", "audio/mpeg"]
+          description: "音源のContent-Type"
+        sampleRate:
+          type: "integer"
+          minimum: 1
+          description: "サンプルレート（Hz）"
+        bitDepth:
+          type: ["integer", "null"]
+          minimum: 1
+          description: "ビット深度（bit）。取得できない形式ではnull"
+        channels:
+          type: "integer"
+          minimum: 1
+          description: "チャンネル数"
+        bitrate:
+          type: ["integer", "null"]
+          minimum: 1
+          description: "ビットレート（bit/s）。取得できない場合はnull"
+      description: "音源データの技術情報"
     ReleaseSummary:
       type: "object"
       additionalProperties: false
@@ -525,6 +563,7 @@ components:
         - "trackNumber"
         - "durationMs"
         - "artistCredits"
+        - "originalAudioSpec"
       properties:
         id:
           "$ref": "#/components/schemas/TrackId"
@@ -540,6 +579,8 @@ components:
           "$ref": "#/components/schemas/TrackDurationMs"
         artistCredits:
           "$ref": "#/components/schemas/ArtistCredits"
+        originalAudioSpec:
+          "$ref": "#/components/schemas/AudioFileSpec"
       description: "収録曲一覧用の楽曲情報"
     Release:
       type: "object"
@@ -574,40 +615,19 @@ components:
       additionalProperties: false
       required:
         - "id"
-        - "mediaType"
         - "playbackUrl"
-        - "sampleRate"
-        - "bitDepth"
-        - "channels"
-        - "bitrate"
+        - "spec"
       properties:
         id:
           "$ref": "#/components/schemas/AudioFileId"
-        mediaType:
-          type: "string"
-          enum: ["audio/wav", "audio/flac", "audio/aac", "audio/mp4", "audio/ogg", "audio/mpeg"]
-          description: "音源のContent-Type"
         playbackUrl:
           type: "string"
           format: "uri"
           description: |
             実際の音源データを配信するURL
-        sampleRate:
-          type: "integer"
-          minimum: 1
-          description: "サンプルレート（Hz）"
-        bitDepth:
-          type: ["integer", "null"]
-          minimum: 1
-          description: "ビット深度（bit）。取得できない形式ではnull"
-        channels:
-          type: "integer"
-          minimum: 1
-          description: "チャンネル数"
-        bitrate:
-          type: ["integer", "null"]
-          minimum: 1
-          description: "ビットレート（bit/s）。取得できない場合はnull"
+        spec:
+          "$ref": "#/components/schemas/AudioFileSpec"
+          description: 音源データの技術情報
       description: "オリジナル音源の情報。"
     Track:
       type: "object"
