@@ -8,6 +8,7 @@ docs/ArtistCredit.md
 docs/ArtistPage.md
 docs/ArtistsApi.md
 docs/AudioFile.md
+docs/AudioFileSpec.md
 docs/BadRequestProblem.md
 docs/ContentAccessApi.md
 docs/ContentAccessConfiguration.md
@@ -26,6 +27,7 @@ models/Artist.ts
 models/ArtistCredit.ts
 models/ArtistPage.ts
 models/AudioFile.ts
+models/AudioFileSpec.ts
 models/BadRequestProblem.ts
 models/ContentAccessConfiguration.ts
 models/InternalServerErrorProblem.ts

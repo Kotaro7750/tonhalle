@@ -4,6 +4,7 @@ export * from './Artist';
 export * from './ArtistCredit';
 export * from './ArtistPage';
 export * from './AudioFile';
+export * from './AudioFileSpec';
 export * from './BadRequestProblem';
 export * from './ContentAccessConfiguration';
 export * from './InternalServerErrorProblem';

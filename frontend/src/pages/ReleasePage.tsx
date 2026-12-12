@@ -1,5 +1,5 @@
 import { Badge, Box, Grid, HStack, Heading, IconButton, Link, Stack, Text } from '@chakra-ui/react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Disc3, Play } from '../components/Icons'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { releaseOptions, trackOptions } from '../api/queries'
@@ -8,26 +8,33 @@ import { ErrorNotice, Loading } from '../components/Feedback'
 import { PageHeading } from '../components/PageHeading'
 import { CollectionActions } from '../player/CollectionActions'
 import { QueueAddButton } from '../player/QueueAddButton'
+import { usePlayer } from '../player/store'
 import { DetailHeader } from '../components/DetailHeader'
 import { useAudioControls } from '../player/PlayerProvider'
 import { ArtistCredits } from '../components/ArtistCredits'
 import { artistName, formatTime } from '../format'
 
-function TrackFormatBadge({ trackId }: { trackId: string }) {
-  const { data } = useQuery(trackOptions(trackId))
-  return data ? <AudioFormatBadge mediaType={data.originalAudioFile.mediaType} /> : null
-}
-
 function TrackActions({ trackId, title }: { trackId: string; title: string }) {
-  const { data, isPending } = useQuery(trackOptions(trackId))
+  const client = useQueryClient()
   const { playTrack } = useAudioControls()
+  const enqueue = usePlayer((state) => state.enqueue)
+  const action = useMutation({
+    mutationFn: async (operation: 'play' | 'add') => {
+      const track = await client.fetchQuery(trackOptions(trackId))
+      if (operation === 'play') playTrack(track)
+      else enqueue(track)
+    },
+  })
   return (
-    <HStack gap="1">
-      <QueueAddButton track={data} title={title} />
-      <IconButton aria-label={`Play ${title}`} variant="ghost" rounded="full" disabled={!data} loading={isPending} onClick={() => { if (data) playTrack(data) }}>
-        <Play size={18} />
-      </IconButton>
-    </HStack>
+    <Stack gap="1">
+      <HStack gap="1">
+        <QueueAddButton trackId={trackId} title={title} disabled={action.isPending} onAdd={() => action.mutate('add')} />
+        <IconButton aria-label={`Play ${title}`} variant="ghost" rounded="full" disabled={action.isPending} loading={action.isPending && action.variables === 'play'} onClick={() => action.mutate('play')}>
+          <Play size={18} />
+        </IconButton>
+      </HStack>
+      {action.error && <Text role="alert" color="fg.error" textStyle="sm">{action.error.message}</Text>}
+    </Stack>
   )
 }
 
@@ -61,7 +68,7 @@ export function ReleasePage() {
               <Text gridArea="number" color="fg.muted" width={{ base: '5', md: '8' }} textAlign="center" alignSelf={{ base: 'start', md: 'center' }}>{track.trackNumber}</Text>
               <Stack gridArea="title" minW="0" gap="1"><Text fontWeight="medium" overflowWrap="anywhere">{track.title}</Text><Text color="fg.muted" textStyle="sm" overflowWrap="anywhere">{artistName(track.artistCredits)}</Text></Stack>
               <HStack gridArea="metadata" gap={{ base: '3', md: '5' }}>
-                <TrackFormatBadge trackId={track.id} />
+                <AudioFormatBadge mediaType={track.originalAudioSpec.mediaType} />
                 <Text textStyle="sm" color="fg.muted" fontVariantNumeric="tabular-nums">{track.durationMs === null ? '—' : formatTime(track.durationMs / 1000)}</Text>
               </HStack>
               <Box gridArea="actions"><TrackActions trackId={track.id} title={track.title} /></Box>

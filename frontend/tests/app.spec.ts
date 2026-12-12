@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { mockLibrary, releaseId, trackId, secondTrackId, summary, release, track } from './fixtures'
+import { mockLibrary, releaseId, trackId, secondTrackId, summary, release, track, serveWav } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v0/content-access', (route) => route.fulfill({ json: {} }))
@@ -171,6 +171,11 @@ test('network failures can recover', async ({ page }) => {
 test('plays, pauses, seeks and switches tracks while retaining playback on navigation', async ({ page }) => {
   await mockLibrary(page)
   await page.goto(`/#/tracks/${trackId}`)
+  const playbackUrl = 'https://127.0.0.1:5173/second.wav'
+  await page.route('**/second.wav', serveWav)
+  await page.route(`**/api/v0/tracks/${secondTrackId}`, (route) => route.fulfill({
+    json: { ...track, id: secondTrackId, title: 'Second Light', discNumber: 2, originalAudioFile: { ...track.originalAudioFile, playbackUrl } },
+  }))
   const slider = page.getByRole('slider', { name: 'Playback position' })
   await expect(slider).toBeEnabled()
   await page.getByRole('dialog', { name: 'Player' }).getByRole('button', { name: 'Play', exact: true }).click()
@@ -188,7 +193,7 @@ test('plays, pauses, seeks and switches tracks while retaining playback on navig
   await page.getByRole('link', { name: /Evening Sessions/ }).click()
   await expect(page.getByRole('complementary', { name: 'Now playing' })).toBeVisible()
   expect(await page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(false)
-  const previousAudio = await page.locator('audio').elementHandle()
+  await expect(page.locator('audio')).toHaveJSProperty('currentSrc', track.originalAudioFile.playbackUrl)
   await page.getByRole('button', { name: 'Play Second Light', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Player' })).toHaveCount(0)
   await expect(page.getByRole('complementary', { name: 'Now playing' })).toBeVisible()
@@ -198,7 +203,7 @@ test('plays, pauses, seeks and switches tracks while retaining playback on navig
   await expect(page.getByRole('slider', { name: 'Playback position' })).toBeEnabled()
   await expect(page.getByRole('dialog', { name: 'Player' }).getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
   await expect.poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0)
-  expect(await previousAudio!.evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(true)
+  await expect(page.locator('audio')).toHaveJSProperty('currentSrc', playbackUrl)
   expect(page.url()).toContain(secondTrackId)
 })
 
@@ -255,7 +260,7 @@ test('single-disc releases show a disc heading and blocked autoplay can be start
     }
   })
   await mockLibrary(page)
-  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [track] } }))
+  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [release.tracks[0]] } }))
   await page.goto(`/#/releases/${releaseId}`)
   await expect(page.getByRole('heading', { name: 'Disc 1' })).toBeVisible()
   await expect(page.getByText('1 track · 0:15')).toBeVisible()
@@ -278,7 +283,6 @@ test('media failures are shown and reloading the source recovers', async ({ page
   await expect(page.getByRole('alert')).toContainText('Could not load audio')
   await expect(page.getByRole('dialog', { name: 'Player' }).getByRole('button', { name: 'Play', exact: true })).toBeDisabled()
   await page.unroute('**/test-audio.wav')
-  const { serveWav } = await import('./fixtures')
   await page.route('**/test-audio.wav', serveWav)
   await page.getByRole('button', { name: 'Reload audio' }).click()
   await expect(page.getByRole('slider', { name: 'Playback position' })).toBeEnabled()
@@ -371,8 +375,8 @@ test('skip navigation keeps the SPA route and focuses the content', async ({ pag
 
 test('unknown technical properties do not invent durations or prevent playback', async ({ page }) => {
   await mockLibrary(page)
-  const unknown = { ...track, durationMs: null, originalAudioFile: { ...track.originalAudioFile, bitDepth: null, bitrate: null } }
-  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [unknown, release.tracks[1]] } }))
+  const unknown = { ...track, durationMs: null, originalAudioFile: { ...track.originalAudioFile, spec: { ...track.originalAudioFile.spec, bitDepth: null, bitrate: null } } }
+  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [{ ...release.tracks[0], durationMs: null, originalAudioSpec: unknown.originalAudioFile.spec }, release.tracks[1]] } }))
   await page.route(`**/api/v0/tracks/${trackId}`, (route) => route.fulfill({ json: unknown }))
   await page.goto(`/#/releases/${releaseId}`)
   await expect(page.getByText('2 tracks', { exact: true })).toBeVisible()
@@ -414,3 +418,18 @@ for (const date of [null, '2026', '2026-10', '2026-10-13']) {
     await expect(page.getByRole('button', { name: 'Play First Light', exact: true })).toBeEnabled()
   })
 }
+
+test('release displays all formats without requesting track details until playback', async ({ page }) => {
+  await mockLibrary(page)
+  const requests: string[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/api/v0/tracks/') || path.startsWith('/api/v0/releases/')) requests.push(path)
+  })
+  await page.goto(`/#/releases/${releaseId}`)
+  await expect(page.getByText('WAV', { exact: true })).toHaveCount(2)
+  expect(requests).toEqual([`/api/v0/releases/${releaseId}`])
+  await page.getByRole('button', { name: 'Play First Light', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Queued: First Light' })).toBeVisible()
+  expect(requests.filter((path) => path.includes('/tracks/'))).toEqual([`/api/v0/tracks/${trackId}`])
+})

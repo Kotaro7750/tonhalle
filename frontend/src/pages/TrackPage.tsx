@@ -26,7 +26,7 @@ export function TrackPage() {
   if (query.isPending) return <Loading />
   if (query.isError) return <ErrorNotice error={query.error} retry={() => void query.refetch()} />
   const track = selected ?? query.data
-  const audio = track.originalAudioFile
+  const audio = track.originalAudioFile.spec
   return (
     <Stack width="full" maxW="lg" mx="auto" gap="4" h="full" minH="0">
       <Stack gap="4" flex="1" minH="0" overflowY="auto">

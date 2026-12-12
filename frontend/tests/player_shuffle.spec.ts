@@ -5,7 +5,7 @@ async function prepareQueue(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await mockLibrary(page)
   const third = { ...track, id: `track-${'f'.repeat(64)}`, title: 'Third Light', trackNumber: 3 }
-  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [...release.tracks, third] } }))
+  await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...release, tracks: [...release.tracks, { ...release.tracks[0], id: third.id, title: third.title, trackNumber: third.trackNumber }] } }))
   await page.route(`**/api/v0/tracks/${third.id}`, (route) => route.fulfill({ json: third }))
   await page.goto(`/#/releases/${releaseId}`)
   for (const title of ['First Light', 'Second Light', 'Third Light']) {

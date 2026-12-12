@@ -14,7 +14,7 @@ for (const [extension, mediaType, label, bitDepth] of [
     await mockLibrary(page)
     const playbackUrl = `https://127.0.0.1:5173/test-audio.${extension}`
     await page.route(`**/api/v0/tracks/${trackId}`, (route) => route.fulfill({
-      json: { ...track, originalAudioFile: { ...track.originalAudioFile, mediaType, bitDepth, playbackUrl } },
+      json: { ...track, originalAudioFile: { ...track.originalAudioFile, spec: { ...track.originalAudioFile.spec, mediaType, bitDepth }, playbackUrl } },
     }))
     const bytes = readFileSync(new URL(`../../test_fixtures/tone.${extension}`, import.meta.url))
     await page.route(`**/test-audio.${extension}`, (route) => route.fulfill({ contentType: mediaType, body: bytes }))

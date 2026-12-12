@@ -14,6 +14,7 @@ Name | Type
 `trackNumber` | number
 `durationMs` | number
 `artistCredits` | [Array&lt;ArtistCredit&gt;](ArtistCredit.md)
+`originalAudioSpec` | [AudioFileSpec](AudioFileSpec.md)
 
 ## Example
 
@@ -29,6 +30,7 @@ const example = {
   "trackNumber": null,
   "durationMs": null,
   "artistCredits": null,
+  "originalAudioSpec": null,
 } satisfies TrackSummary
 
 console.log(example)

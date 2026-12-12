@@ -8,12 +8,8 @@
 Name | Type
 ------------ | -------------
 `id` | string
-`mediaType` | string
 `playbackUrl` | string
-`sampleRate` | number
-`bitDepth` | number
-`channels` | number
-`bitrate` | number
+`spec` | [AudioFileSpec](AudioFileSpec.md)
 
 ## Example
 
@@ -23,12 +19,8 @@ import type { AudioFile } from ''
 // TODO: Update the object below with actual values
 const example = {
   "id": null,
-  "mediaType": null,
   "playbackUrl": null,
-  "sampleRate": null,
-  "bitDepth": null,
-  "channels": null,
-  "bitrate": null,
+  "spec": null,
 } satisfies AudioFile
 
 console.log(example)

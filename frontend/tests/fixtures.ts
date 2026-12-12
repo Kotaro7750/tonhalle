@@ -13,16 +13,18 @@ export const track: Track = {
   id: trackId, releaseId, title: 'First Light', discNumber: 1, trackNumber: 1,
   durationMs: 15000, artistCredits: credits,
   originalAudioFile: {
-    id: '2f1c75fc-55de-4d4b-8992-76050f65dff0', mediaType: 'audio/wav',
+    id: '2f1c75fc-55de-4d4b-8992-76050f65dff0',
     playbackUrl: 'https://127.0.0.1:5173/test-audio.wav',
-    sampleRate: 8000, bitDepth: 16, channels: 1, bitrate: 128000,
+    spec: { mediaType: 'audio/wav', sampleRate: 8000, bitDepth: 16, channels: 1, bitrate: 128000 },
   },
 }
+const { originalAudioFile, ...metadata } = track
+export const trackSummary = { ...metadata, originalAudioSpec: originalAudioFile.spec }
 export const release: Release = {
   ...summary,
   tracks: [
-    track,
-    { ...track, id: secondTrackId, discNumber: 2, title: 'Second Light' },
+    trackSummary,
+    { ...trackSummary, id: secondTrackId, discNumber: 2, title: 'Second Light' },
   ],
 }
 
