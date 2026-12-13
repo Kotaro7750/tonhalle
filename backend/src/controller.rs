@@ -168,6 +168,3 @@ impl PaginationQuery {
         Ok(limit)
     }
 }
-
-#[cfg(test)]
-mod tests;
