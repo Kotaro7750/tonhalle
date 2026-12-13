@@ -2,9 +2,9 @@
 
 use async_trait::async_trait;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use itertools::Itertools;
 use std::{
     collections::{BTreeMap, HashMap},
-    ops::Bound::{Excluded, Unbounded},
     sync::RwLock,
 };
 
@@ -119,11 +119,19 @@ impl MetadataIndex for InMemoryMetadataIndex {
         let cursor = cursor
             .map(|cursor| state.decode_cursor(cursor))
             .transpose()?;
-        let start = cursor.as_ref().map_or(Unbounded, Excluded);
 
         let mut items = state
             .releases
-            .range::<ReleaseId, _>((start, Unbounded))
+            .iter()
+            .sorted_by(|a, b| {
+                if a.1.title() == b.1.title() {
+                    a.0.cmp(b.0)
+                } else {
+                    a.1.title().cmp(b.1.title())
+                }
+            })
+            .skip_while(|(id, _)| cursor.as_ref().is_some_and(|cursor_id| id != &cursor_id))
+            .skip(if cursor.is_some() { 1 } else { 0 })
             .filter(|(_, release)| {
                 artist_id.as_ref().is_none_or(|id| {
                     release
@@ -172,10 +180,19 @@ impl MetadataIndex for InMemoryMetadataIndex {
                 Ok(id)
             })
             .transpose()?;
-        let start = cursor.as_ref().map_or(Unbounded, Excluded);
+
         let mut items = state
             .artists
-            .range::<ArtistId, _>((start, Unbounded))
+            .iter()
+            .sorted_by(|a, b| {
+                if a.1.name() == b.1.name() {
+                    a.0.cmp(b.0)
+                } else {
+                    a.1.name().cmp(b.1.name())
+                }
+            })
+            .skip_while(|(id, _)| cursor.as_ref().is_some_and(|cursor_id| id != &cursor_id))
+            .skip(if cursor.is_some() { 1 } else { 0 })
             .take(usize::from(limit) + 1)
             .map(|(_, artist)| artist.clone())
             .collect::<Vec<_>>();
@@ -326,7 +343,7 @@ mod tests {
         assert!(
             all.items()
                 .windows(2)
-                .all(|pair| pair[0].id() < pair[1].id())
+                .all(|pair| pair[0].title() < pair[1].title())
         );
         let first = index.list_releases(1, None, None).await.unwrap();
         assert_eq!(first.items().len(), 1);
@@ -335,13 +352,16 @@ mod tests {
             .await
             .unwrap();
         assert!(rest.next_cursor().is_none());
-        let ids: Vec<_> = first
+        let titles: Vec<_> = first
             .items()
             .iter()
             .chain(rest.items())
-            .map(|r| r.id())
+            .map(|r| r.title())
             .collect();
-        assert_eq!(ids, all.items().iter().map(|r| r.id()).collect::<Vec<_>>());
+        assert_eq!(
+            titles,
+            all.items().iter().map(|r| r.title()).collect::<Vec<_>>()
+        );
 
         let mut cursor = None;
         let mut ids = Vec::new();
