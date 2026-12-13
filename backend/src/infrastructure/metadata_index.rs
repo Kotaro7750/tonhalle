@@ -212,10 +212,19 @@ impl MetadataIndex for InMemoryMetadataIndex {
     }
 
     /// Looks up an accepted track in the startup snapshot.
-    async fn get_track(&self, id: &TrackId) -> Result<Track, GetTrackError> {
+    async fn get_track(
+        &self,
+        release_id: &ReleaseId,
+        id: &TrackId,
+    ) -> Result<Track, GetTrackError> {
         let state = self.state.read().unwrap();
         let (release, position) = state.tracks.get(id).ok_or(GetTrackError::NotFound)?;
-        Ok(state.releases[release].tracks()[*position].clone())
+
+        if release != release_id {
+            Err(GetTrackError::NotFound)
+        } else {
+            Ok(state.releases[release].tracks()[*position].clone())
+        }
     }
 }
 
@@ -252,7 +261,7 @@ mod tests {
             Err(GetReleaseError::NotFound)
         ));
         assert!(matches!(
-            index.get_track(second.tracks()[0].id()).await,
+            index.get_track(second.id(), second.tracks()[0].id()).await,
             Err(GetTrackError::NotFound)
         ));
         assert_eq!(
@@ -265,7 +274,11 @@ mod tests {
             1
         );
         assert_eq!(
-            index.get_track(first.tracks()[0].id()).await.unwrap().id(),
+            index
+                .get_track(first.id(), first.tracks()[0].id())
+                .await
+                .unwrap()
+                .id(),
             first.tracks()[0].id()
         );
     }
@@ -380,7 +393,9 @@ mod tests {
             Err(GetReleaseError::NotFound)
         ));
         assert!(matches!(
-            index.get_track(release.tracks()[0].id()).await,
+            index
+                .get_track(release.id(), release.tracks()[0].id())
+                .await,
             Err(GetTrackError::NotFound)
         ));
     }
@@ -395,7 +410,14 @@ mod tests {
                 release.id()
             );
             for track in release.tracks() {
-                assert_eq!(index.get_track(track.id()).await.unwrap().id(), track.id());
+                assert_eq!(
+                    index
+                        .get_track(release.id(), track.id())
+                        .await
+                        .unwrap()
+                        .id(),
+                    track.id()
+                );
             }
         }
     }

@@ -58,7 +58,7 @@ impl MusicController {
             .route("/artists/{artist_id}", get(Self::get_artist))
             .route("/releases", get(Self::list_releases))
             .route("/releases/{release_id}", get(Self::get_release))
-            .route("/tracks/{track_id}", get(Self::get_track))
+            .route("/releases/{release_id}/tracks/{track_id}", get(Self::get_track))
             .fallback(|| async { ControllerError::NotFound })
             .method_not_allowed_fallback(|| async { ControllerError::MethodNotAllowed })
             .with_state(self)
@@ -132,14 +132,18 @@ impl MusicController {
     /// Validates a track identifier before returning its metadata and original audio.
     async fn get_track(
         State(this): State<Self>,
-        path: Result<Path<String>, PathRejection>,
+        path: Result<Path<(String, String)>, PathRejection>,
     ) -> Result<Json<models::Track>, ControllerError> {
-        let Path(id) = path.map_err(|error| ControllerError::BadRequest(error.to_string()))?;
+        let Path((release_id, id)) =
+            path.map_err(|error| ControllerError::BadRequest(error.to_string()))?;
+        let release_id = release_id
+            .parse::<ReleaseId>()
+            .map_err(|error| ControllerError::BadRequest(error.to_string()))?;
         let id = id
             .parse::<TrackId>()
             .map_err(|error| ControllerError::BadRequest(error.to_string()))?;
 
-        Ok(Json(this.get_track.execute(&id).await?.into()))
+        Ok(Json(this.get_track.execute(&release_id, &id).await?.into()))
     }
 }
 

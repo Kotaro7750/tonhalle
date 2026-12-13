@@ -11,7 +11,7 @@ server, you can easily generate a server stub.
 
 To see how to make this your own, look here: [README](https://openapi-generator.tech)
 
-- API version: 0.5.0
+- API version: 0.6.0
 - Generator version: 7.26.0
 
 

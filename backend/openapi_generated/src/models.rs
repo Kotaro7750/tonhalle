@@ -150,6 +150,11 @@ lazy_static::lazy_static! {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, validator::Validate)]
 #[cfg_attr(feature = "conversion", derive(frunk::LabelledGeneric))]
 pub struct GetTrackPathParams {
+    /// Releaseの識別子
+    #[validate(
+                          regex(path = *RE_GETTRACKPATHPARAMS_RELEASE_ID),
+            )]
+    pub release_id: String,
     /// Trackの識別子
     #[validate(
                           regex(path = *RE_GETTRACKPATHPARAMS_TRACK_ID),
@@ -157,6 +162,9 @@ pub struct GetTrackPathParams {
     pub track_id: String,
 }
 
+lazy_static::lazy_static! {
+    static ref RE_GETTRACKPATHPARAMS_RELEASE_ID: regex::Regex = regex::Regex::new("^release-[0-9a-f]{64}$").unwrap();
+}
 lazy_static::lazy_static! {
     static ref RE_GETTRACKPATHPARAMS_TRACK_ID: regex::Regex = regex::Regex::new("^track-[0-9a-f]{64}$").unwrap();
 }

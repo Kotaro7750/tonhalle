@@ -32,7 +32,7 @@ pub trait Tracks<E: std::fmt::Debug + Send + Sync + 'static = ()>: super::ErrorH
 
     /// トラック詳細の取得.
     ///
-    /// GetTrack - GET /api/v0/tracks/{trackId}
+    /// GetTrack - GET /api/v0/releases/{releaseId}/tracks/{trackId}
     async fn get_track(
         &self,
 

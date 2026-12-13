@@ -220,7 +220,14 @@ impl GetTrackUseCase {
     }
 
     /// Retrieves the requested track and its original audio file.
-    pub(crate) async fn execute(&self, id: &TrackId) -> Result<Track, GetTrackError> {
-        self.index.get_track(id).await.map_err(Into::into)
+    pub(crate) async fn execute(
+        &self,
+        release_id: &ReleaseId,
+        id: &TrackId,
+    ) -> Result<Track, GetTrackError> {
+        self.index
+            .get_track(release_id, id)
+            .await
+            .map_err(Into::into)
     }
 }

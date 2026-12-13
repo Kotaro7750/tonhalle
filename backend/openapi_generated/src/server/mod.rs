@@ -48,7 +48,10 @@ where
             "/api/v0/releases/{release_id}",
             get(get_release::<I, A, E, C>),
         )
-        .route("/api/v0/tracks/{track_id}", get(get_track::<I, A, E, C>))
+        .route(
+            "/api/v0/releases/{release_id}/tracks/{track_id}",
+            get(get_track::<I, A, E, C>),
+        )
         .with_state(api_impl)
 }
 
@@ -991,7 +994,7 @@ fn get_track_validation(
 
     Ok((path_params,))
 }
-/// GetTrack - GET /api/v0/tracks/{trackId}
+/// GetTrack - GET /api/v0/releases/{releaseId}/tracks/{trackId}
 #[tracing::instrument(skip_all)]
 async fn get_track<I, A, E, C>(
     method: Method,

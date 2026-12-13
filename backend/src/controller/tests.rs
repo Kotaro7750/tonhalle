@@ -69,7 +69,7 @@ async fn request(app: Router, uri: &str) -> (StatusCode, Value) {
         StatusCode::OK if uri.split('?').next() == Some("/api/v0/artists") => "ArtistPage",
         StatusCode::OK if uri.starts_with("/api/v0/artists/") => "Artist",
         StatusCode::OK if uri.split('?').next() == Some("/api/v0/releases") => "ReleasePage",
-        StatusCode::OK if uri.starts_with("/api/v0/releases/") => "Release",
+        StatusCode::OK if uri.starts_with("/api/v0/releases/") && !uri.contains("/tracks/track-") => "Release",
         StatusCode::OK => "Track",
         StatusCode::BAD_REQUEST => "BadRequestProblem",
         StatusCode::NOT_FOUND => "NotFoundProblem",
@@ -193,7 +193,15 @@ impl MetadataIndex for FixtureIndex {
     }
 
     /// Returns a track only for its requested identity.
-    async fn get_track(&self, id: &TrackId) -> Result<Track, metadata_index::GetTrackError> {
+    async fn get_track(
+        &self,
+        release_id: &ReleaseId,
+        id: &TrackId,
+    ) -> Result<Track, metadata_index::GetTrackError> {
+        if release_id != self.release.id() {
+            return Err(metadata_index::GetTrackError::NotFound);
+        }
+
         self.release
             .tracks()
             .iter()
@@ -225,7 +233,11 @@ async fn music_controller_serves_each_read_route_with_the_requested_entity() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(detail["id"], release.id().to_string());
 
-    let (status, detail) = request(app, &format!("/api/v0/tracks/{}", track.id())).await;
+    let (status, detail) = request(
+        app,
+        &format!("/api/v0/releases/{}/tracks/{}", release.id(), track.id()),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(detail["id"], track.id().to_string());
 }
@@ -276,7 +288,10 @@ async fn list_releases_maps_invalid_cursor_errors_to_bad_requests() {
 async fn get_release_and_get_track_map_id_parse_errors_to_bad_requests() {
     let app = router(Arc::new(FixtureIndex::new()));
 
-    for uri in ["/api/v0/releases/invalid", "/api/v0/tracks/invalid"] {
+    for uri in [
+        "/api/v0/releases/invalid",
+        "/api/v0/releases/invalid/tracks/invalid",
+    ] {
         let (status, _) = request(app.clone(), uri).await;
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -287,7 +302,7 @@ async fn get_release_and_get_track_map_id_parse_errors_to_bad_requests() {
 async fn get_release_and_get_track_map_path_rejection_to_bad_requests() {
     let app = router(Arc::new(FixtureIndex::new()));
 
-    for uri in ["/api/v0/releases/%FF", "/api/v0/tracks/%FF"] {
+    for uri in ["/api/v0/releases/%FF", "/api/v0/releases/%FF/tracks/%FF"] {
         let (status, _) = request(app.clone(), uri).await;
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -357,7 +372,11 @@ impl MetadataIndex for FailingIndex {
     }
 
     /// Simulates an internal track lookup failure with private infrastructure details.
-    async fn get_track(&self, _: &TrackId) -> Result<Track, metadata_index::GetTrackError> {
+    async fn get_track(
+        &self,
+        _: &ReleaseId,
+        _: &TrackId,
+    ) -> Result<Track, metadata_index::GetTrackError> {
         Err(metadata_index::GetTrackError::Internal(Box::new(
             IoError::other("secret filesystem path"),
         )))
@@ -373,7 +392,11 @@ async fn music_api_hides_infrastructure_details_in_internal_errors() {
         format!("/api/v0/artists/artist-{}", "a".repeat(64)),
         "/api/v0/releases".into(),
         format!("/api/v0/releases/release-{}", "a".repeat(64)),
-        format!("/api/v0/tracks/track-{}", "a".repeat(64)),
+        format!(
+            "/api/v0/releases/release-{}/tracks/track-{}",
+            "a".repeat(64),
+            "a".repeat(64)
+        ),
     ] {
         let (status, body) = request(app.clone(), &uri).await;
 

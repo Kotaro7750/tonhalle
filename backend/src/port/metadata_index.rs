@@ -158,5 +158,6 @@ pub(crate) trait MetadataIndex: Send + Sync {
     /// Retrieves a release with all its accepted tracks.
     async fn get_release(&self, id: &ReleaseId) -> Result<Release, GetReleaseError>;
     /// Retrieves a track with its accepted original audio file.
-    async fn get_track(&self, id: &TrackId) -> Result<Track, GetTrackError>;
+    async fn get_track(&self, release_id: &ReleaseId, id: &TrackId)
+    -> Result<Track, GetTrackError>;
 }
