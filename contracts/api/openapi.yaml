@@ -1,7 +1,7 @@
 openapi: "3.1.0"
 info:
   title: "Tonhalle API"
-  version: "0.5.0"
+  version: "0.6.0"
   license:
     name: "MIT"
     identifier: "MIT"
@@ -91,9 +91,9 @@ paths:
         - "Artists"
       summary: "アーティスト一覧の取得"
       description: |
-        Releaseのアーティストクレジットに含まれるアーティストをidの昇順でページごとに取得する。
-        Trackのみにクレジットされたアーティストは含めない。
-        同じアーティストが複数のReleaseにクレジットされていても、同じidは1件として返す。
+        ReleaseもしくはTrackのアーティストクレジットに含まれるアーティストをnameの昇順でページごとに取得する。
+        同じnameのアーティスト群の順番はidの昇順となる。
+        同じアーティストが複数のReleaseやTrackにクレジットされていても、同じidは1件として返す。
         各ページはリクエスト時点の一覧を対象とし、一連の取得を通じたスナップショットは保証しない。
       parameters:
         - "$ref": "#/components/parameters/Cursor"
@@ -137,8 +137,8 @@ paths:
       summary: "アーティスト詳細の取得"
       description: |
         指定したアーティストの情報を取得する。
-        Releaseのアーティストクレジットに含まれるアーティストのみを対象とする。
-        指定したidがReleaseのアーティストクレジットに存在しない場合には404を返す。
+        ReleaseもしくはTrackのアーティストクレジットに含まれるアーティストのみを対象とする。
+        指定したidがReleaseやTrackのアーティストクレジットに存在しない場合には404を返す。
       parameters:
         - "$ref": "#/components/parameters/ArtistId"
       responses:
@@ -169,7 +169,8 @@ paths:
         - "Releases"
       summary: "リリース一覧の取得"
       description: |
-        リリース概要をidの昇順でページごとに取得する。
+        リリース概要をtitleの昇順でページごとに取得する。
+        同じtitleのリリース群の順番はidの昇順となる。
         artistIdを指定した場合、Releaseのアーティストクレジットに指定したidを含むリリースのみを返す。
         共同リリースは各アーティストの一覧に含め、Trackのクレジットのみの一致は対象としない。
         artistIdを省略した場合は全リリースを対象とする。
@@ -277,14 +278,17 @@ paths:
           "$ref": "#/components/responses/NotFound"
         "500":
           "$ref": "#/components/responses/InternalServerError"
-  "/tracks/{trackId}":
+  "/releases/{releaseId}/tracks/{trackId}":
     get:
       operationId: "getTrack"
       tags:
         - "Tracks"
       summary: "トラック詳細の取得"
-      description: "指定したトラックの楽曲情報とオリジナル音源の情報を取得する。"
+      description: |
+        指定したリリースに収録されたトラックの楽曲情報とオリジナル音源の情報を取得する。
+        指定したリリースに該当するトラックが存在しない場合は404を返す。
       parameters:
+        - "$ref": "#/components/parameters/ReleaseId"
         - "$ref": "#/components/parameters/TrackId"
       responses:
         "401":
