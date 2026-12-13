@@ -1,0 +1,48 @@
+hooks = ["check_sort_order"]
+
+[warnings]
+fail-on = ["missing_test_data"]
+
+
+[dictionaries.releases]
+from-operation = "GET /releases"
+pointer = "/items/*/id"
+parameters = { "query.limit" = 100 }
+
+[dictionaries.artists]
+from-operation = "GET /artists"
+pointer = "/items/*/id"
+parameters = { "query.limit" = 100 }
+
+[dictionaries.tracks]
+from-operation = "GET /releases/{releaseId}"
+pointer = "/tracks/*/id"
+parameters = { "path.releaseId" = { dictionary = "releases" } }
+
+[dictionaries.artists_cursor]
+from-operation = "GET /artists"
+pointer = "/nextCursor"
+parameters = { "query.limit" = 1 }
+
+[dictionaries.releases_cursor]
+from-operation = "GET /releases"
+pointer = "/nextCursor"
+parameters = { "query.limit" = 1 }
+
+[parameters]
+"path.artistId" = { dictionary = "artists", probability = 0.8 }
+"query.artistId" = { dictionary = "artists", probability = 0.8 }
+"path.releaseId" = { dictionary = "releases", probability = 0.8 }
+"path.trackId" = { dictionary = "tracks", probability = 0.8 }
+
+[[operations]]
+include-operation-id = "listArtists"
+parameters."query.cursor" = { dictionary = "artists_cursor", probability = 1.0 }
+# API仕様としては問題のないCursorであっても内部でチェックが行われエラーとなる場合があるため無効化する
+phases.coverage.checks.positive_data_acceptance.enabled = false
+
+[[operations]]
+include-operation-id = "listReleases"
+parameters."query.cursor" = { dictionary = "releases_cursor", probability = 1.0 }
+# listArtistsと同じ
+phases.coverage.checks.positive_data_acceptance.enabled = false

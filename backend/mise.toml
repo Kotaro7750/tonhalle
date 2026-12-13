@@ -1,5 +1,7 @@
 [tools]
 rust = "1.99"
+uv = "latest"
+"pipx:schemathesis" = "latest"
 
 [tasks.dev]
 dir = "."
@@ -10,8 +12,23 @@ TONHALLE_MUSIC_STORAGE__ROOT_PATH = "../sample"
 TONHALLE_MUSIC_STORAGE__PLAYBACK_URL_BASE = "http://localhost:8000/"
 
 [tasks.test]
+run = [
+  { task = "test:unit" }
+]
+
+[tasks."test:full"]
+run = [
+  { task = "test:unit" },
+  { task = "test:api" }
+]
+
+[tasks."test:unit"]
 dir = "."
 run = "cargo test --locked --all-features"
+
+[tasks."test:api"]
+dir = "./schemathesis"
+run = "./run_schemathesis.sh"
 
 [tasks.check]
 dir = "."
