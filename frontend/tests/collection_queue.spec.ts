@@ -73,7 +73,7 @@ test('release list offers bulk actions without navigating into the release', asy
 
 test('a failed bulk load preserves current playback', async ({ page }) => {
   await mockLibrary(page)
-  await page.route(`**/api/v0/tracks/${secondTrackId}`, (route) => route.fulfill({ status: 404, json: { title: 'Track unavailable' } }))
+  await page.route(`**/api/v0/releases/${releaseId}/tracks/${secondTrackId}`, (route) => route.fulfill({ status: 404, json: { title: 'Track unavailable' } }))
   await page.goto(`/#/releases/${releaseId}`)
   await page.getByRole('button', { name: 'Play First Light', exact: true }).click()
   const audio = await page.locator('audio').elementHandle()

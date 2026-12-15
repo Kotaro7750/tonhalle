@@ -14,8 +14,8 @@ export const releasesByArtistOptions = (artistId?: string) => infiniteQueryOptio
 export const releaseOptions = (id: string) => queryOptions({
   queryKey: ['release', id], queryFn: ({ signal }) => api.getRelease(id, signal),
 })
-export const trackOptions = (id: string) => queryOptions({
-  queryKey: ['track', id], queryFn: ({ signal }) => api.getTrack(id, signal),
+export const trackOptions = (releaseId: string, trackId: string) => queryOptions({
+  queryKey: ['track', releaseId, trackId], queryFn: ({ signal }) => api.getTrack(releaseId, trackId, signal),
 })
 
 export const artistCollectionOptions = (artistId: string, client: QueryClient) => queryOptions({

@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
-import { mockLibrary, trackId } from './fixtures'
+import { mockLibrary, releaseId, trackId } from './fixtures'
 
 test('shared controls seek, restart and repeat in both players', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   if (page.viewportSize()!.width < 768) await page.setViewportSize({ width: 375, height: 667 })
   await mockLibrary(page)
-  await page.goto(`/#/tracks/${trackId}`)
+  await page.goto(`/#/releases/${releaseId}/tracks/${trackId}`)
   const player = page.getByRole('dialog', { name: 'Player' })
   const audio = page.locator('audio')
   await expect(player.getByRole('group', { name: 'Playback', exact: true }).getByRole('button')).toHaveCount(5)
@@ -75,7 +75,6 @@ test('shared controls seek, restart and repeat in both players', async ({ page }
 })
 
 test('starting, resuming and switching tracks keeps the mini player collapsed', async ({ page }) => {
-  const { releaseId } = await import('./fixtures')
   await mockLibrary(page)
   await page.goto(`/#/releases/${releaseId}`)
   await expect(page).toHaveTitle('Tonhalle')
@@ -120,7 +119,7 @@ test('compact player keeps playback at the bottom on a small screen', async ({ p
   await page.setViewportSize({ width: 320, height: 568 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await mockLibrary(page)
-  await page.goto(`/#/tracks/${trackId}`)
+  await page.goto(`/#/releases/${releaseId}/tracks/${trackId}`)
   const player = page.getByRole('dialog', { name: 'Player' })
   const playback = player.getByRole('group', { name: 'Playback', exact: true })
   const secondary = player.getByRole('group', { name: 'Repeat and restart', exact: true })

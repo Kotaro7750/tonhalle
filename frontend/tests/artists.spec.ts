@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { credits, mockLibrary, releaseId, summary, trackSummary, secondTrackId } from './fixtures'
+import { track, credits, mockLibrary, releaseId, summary, trackSummary, secondTrackId } from './fixtures'
 
 const alice = { id: credits[0].artistId, name: 'Alice' }
 const bob = { id: credits[1].artistId, name: 'Bob' }
@@ -37,7 +37,8 @@ test('artist actions include every release page and support queueing and playbac
     return route.fulfill({ json: params.has('cursor') ? { items: [{ ...summary, id: 'release-next' }] } : { items: [summary], nextCursor: 'next' } })
   })
   await page.route(`**/api/v0/releases/${releaseId}`, (route) => route.fulfill({ json: { ...summary, tracks: [trackSummary] } }))
-  await page.route('**/api/v0/releases/release-next', (route) => route.fulfill({ json: { ...summary, id: 'release-next', tracks: [{ ...trackSummary, id: secondTrackId, title: 'Second Light' }] } }))
+  await page.route(`**/api/v0/releases/release-next/tracks/${secondTrackId}`, (route) => route.fulfill({ json: { ...track, releaseId: 'release-next', id: secondTrackId, title: 'Second Light' } }))
+  await page.route('**/api/v0/releases/release-next', (route) => route.fulfill({ json: { ...summary, id: 'release-next', tracks: [{ ...trackSummary, releaseId: 'release-next', id: secondTrackId, title: 'Second Light' }] } }))
   await page.goto(`/#/artists/${alice.id}`)
   await expect(page.getByText('2 releases · 2 tracks · 0:30', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add artist: Alice to queue', exact: true }).click()

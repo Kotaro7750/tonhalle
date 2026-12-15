@@ -41,7 +41,7 @@ export function CollectionActions({ releaseId, artistId, title, discNumber }: Co
       const release = await client.fetchQuery(collectionOptions)
       const summaries = release.tracks.filter((track) => discNumber === undefined || track.discNumber === discNumber)
       if (artistId === undefined) summaries.sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber)
-      const tracks = await Promise.all(summaries.map((track) => client.fetchQuery(trackOptions(track.id))))
+      const tracks = await Promise.all(summaries.map((track) => client.fetchQuery(trackOptions(track.releaseId, track.id))))
       if (operation === 'play') playTracks(tracks)
       else enqueueMany(tracks)
     } catch (error) {

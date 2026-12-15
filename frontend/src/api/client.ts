@@ -56,6 +56,6 @@ export const api = {
     request(() => releases.listReleases({ cursor, limit: 30, artistId }, { signal })),
   getRelease: (releaseId: string, signal: AbortSignal) =>
     request(() => releases.getRelease({ releaseId }, { signal })),
-  getTrack: (trackId: string, signal: AbortSignal) =>
-    request(() => tracks.getTrack({ trackId }, { signal })),
+  getTrack: (releaseId: string, trackId: string, signal: AbortSignal) =>
+    request(() => tracks.getTrack({ releaseId, trackId }, { signal })),
 }

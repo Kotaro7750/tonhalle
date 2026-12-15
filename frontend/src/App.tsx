@@ -18,7 +18,7 @@ export function App() {
   const hasQueue = usePlayer((state) => !!state.track || state.history.length > 0 || state.queue.length > 0)
   const location = useLocation()
   const navigate = useNavigate()
-  const playerOpen = !!matchPath('/tracks/:trackId', location.pathname)
+  const playerOpen = !!matchPath('/releases/:releaseId/tracks/:trackId', location.pathname)
   const backgroundLocation = location.state?.backgroundLocation as Location | undefined
   const pageLocation = playerOpen ? backgroundLocation ?? '/' : location
   const pagePathname = typeof pageLocation === 'string' ? pageLocation : pageLocation.pathname

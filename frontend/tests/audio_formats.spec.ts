@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
-import { mockLibrary, track, trackId } from './fixtures'
+import { mockLibrary, releaseId, track, trackId } from './fixtures'
 
 for (const [extension, mediaType, label, bitDepth] of [
   ['flac', 'audio/flac', 'FLAC', 16],
@@ -13,12 +13,12 @@ for (const [extension, mediaType, label, bitDepth] of [
   test(`plays ${extension} audio and displays its format without inventing bit depth`, async ({ page }) => {
     await mockLibrary(page)
     const playbackUrl = `https://127.0.0.1:5173/test-audio.${extension}`
-    await page.route(`**/api/v0/tracks/${trackId}`, (route) => route.fulfill({
+    await page.route(`**/api/v0/releases/${releaseId}/tracks/${trackId}`, (route) => route.fulfill({
       json: { ...track, originalAudioFile: { ...track.originalAudioFile, spec: { ...track.originalAudioFile.spec, mediaType, bitDepth }, playbackUrl } },
     }))
     const bytes = readFileSync(new URL(`../../test_fixtures/tone.${extension}`, import.meta.url))
     await page.route(`**/test-audio.${extension}`, (route) => route.fulfill({ contentType: mediaType, body: bytes }))
-    await page.goto(`/#/tracks/${trackId}`)
+    await page.goto(`/#/releases/${releaseId}/tracks/${trackId}`)
     const player = page.getByRole('dialog', { name: 'Player' })
     await expect(player.getByText(label, { exact: true })).toBeVisible()
     if (bitDepth === null) await expect(player.getByText(/ bit/)).toHaveCount(0)

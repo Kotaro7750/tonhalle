@@ -24,10 +24,10 @@ export function MiniPlayer() {
   const expand = () => {
     if (minimized) setMinimized(false)
     else if (!track) update({ queueOpen: true })
-    else void navigate(`/tracks/${track.id}`, { state: { backgroundLocation: location } })
+    else void navigate(`/releases/${track.releaseId}/tracks/${track.id}`, { state: { backgroundLocation: location } })
   }
   return (
-    <Box as="aside" aria-label="Now playing" hidden={!!matchPath('/tracks/:trackId', location.pathname)} position="fixed" bottom="0" insetX="0" px={{ base: '3', md: '6' }} pb={{ base: '3', md: '4' }} zIndex="sticky" pointerEvents="none">
+    <Box as="aside" aria-label="Now playing" hidden={!!matchPath('/releases/:releaseId/tracks/:trackId', location.pathname)} position="fixed" bottom="0" insetX="0" px={{ base: '3', md: '6' }} pb={{ base: '3', md: '4' }} zIndex="sticky" pointerEvents="none">
       <PlayerHandle minimized={minimized} label={minimized ? 'Restore mini player' : 'Expand player'} onActivate={expand} onUp={expand} onDown={() => setMinimized(true)} />
       <Box hidden={minimized} pointerEvents="auto">
         <Container asChild maxW="6xl" w={track ? 'full' : 'fit-content'} py="4" px={track ? { base: '4', md: '8' } : '4'}>
@@ -47,7 +47,7 @@ export function MiniPlayer() {
                   <Disc3 />
                 </Box>
                 <Stack gap="1" flex="1" minW="0">
-                  <LinkOverlay asChild fontWeight="semibold" truncate focusRing="none" focusVisibleRing="none" data-player-link aria-label={`Open player: ${track.title}`}><RouterLink to={`/tracks/${track.id}`} state={{ backgroundLocation: location }}>{track.title}</RouterLink></LinkOverlay>
+                  <LinkOverlay asChild fontWeight="semibold" truncate focusRing="none" focusVisibleRing="none" data-player-link aria-label={`Open player: ${track.title}`}><RouterLink to={`/releases/${track.releaseId}/tracks/${track.id}`} state={{ backgroundLocation: location }}>{track.title}</RouterLink></LinkOverlay>
                   <Text textStyle="xs" color={error ? 'fg.error' : 'fg.muted'} truncate>{error ? 'Could not play audio. Open the player to retry.' : artistName(track.artistCredits)}</Text>
                 </Stack>
               </HStack>

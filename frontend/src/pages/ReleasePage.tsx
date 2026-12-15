@@ -14,13 +14,13 @@ import { useAudioControls } from '../player/PlayerProvider'
 import { ArtistCredits } from '../components/ArtistCredits'
 import { artistName, formatTime } from '../format'
 
-function TrackActions({ trackId, title }: { trackId: string; title: string }) {
+function TrackActions({ releaseId, trackId, title }: { releaseId: string; trackId: string; title: string }) {
   const client = useQueryClient()
   const { playTrack } = useAudioControls()
   const enqueue = usePlayer((state) => state.enqueue)
   const action = useMutation({
     mutationFn: async (operation: 'play' | 'add') => {
-      const track = await client.fetchQuery(trackOptions(trackId))
+      const track = await client.fetchQuery(trackOptions(releaseId, trackId))
       if (operation === 'play') playTrack(track)
       else enqueue(track)
     },
@@ -71,7 +71,7 @@ export function ReleasePage() {
                 <AudioFormatBadge mediaType={track.originalAudioSpec.mediaType} />
                 <Text textStyle="sm" color="fg.muted" fontVariantNumeric="tabular-nums">{track.durationMs === null ? '—' : formatTime(track.durationMs / 1000)}</Text>
               </HStack>
-              <Box gridArea="actions"><TrackActions trackId={track.id} title={track.title} /></Box>
+              <Box gridArea="actions"><TrackActions releaseId={track.releaseId} trackId={track.id} title={track.title} /></Box>
             </Grid>
           ))}
         </Stack>)}

@@ -12,17 +12,18 @@ import { PlayerControls } from '../player/PlayerControls'
 import { usePlayer } from '../player/store'
 
 export function TrackPage() {
-  const { trackId = '' } = useParams()
-  const query = useQuery(trackOptions(trackId))
+  const { releaseId = '', trackId = '' } = useParams()
+  const query = useQuery(trackOptions(releaseId, trackId))
   const select = usePlayer((state) => state.select)
   const selected = usePlayer((state) => state.track)
+  const route = `${releaseId}/${trackId}`
   const selectedRoute = useRef<string | null>(null)
   useEffect(() => {
-    if (query.data && selectedRoute.current !== trackId) {
-      selectedRoute.current = trackId
+    if (query.data && selectedRoute.current !== route) {
+      selectedRoute.current = route
       select(query.data)
     }
-  }, [query.data, trackId, select])
+  }, [query.data, route, select])
   if (query.isPending) return <Loading />
   if (query.isError) return <ErrorNotice error={query.error} retry={() => void query.refetch()} />
   const track = selected ?? query.data

@@ -27,7 +27,7 @@ export function PlayerOverlay({ open, location, onClose }: { open: boolean; loca
             <Drawer.CloseTrigger asChild><CloseButton aria-label="Close player" /></Drawer.CloseTrigger>
             <Drawer.Body px={{ base: '5', md: '8' }} pt="2" pb="4" minH="0" overflow="hidden">
               <Routes location={open ? location : lastLocation}>
-                <Route path="/tracks/:trackId" element={<TrackPage />} />
+                <Route path="/releases/:releaseId/tracks/:trackId" element={<TrackPage />} />
               </Routes>
             </Drawer.Body>
           </Drawer.Content>
