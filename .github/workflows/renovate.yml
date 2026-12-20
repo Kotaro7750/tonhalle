@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: Renovate
+
+on:
+  schedule:
+    - cron: "0 9 * * 5" # every Friday at 18:00 JST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: renovatebot/github-action@v48.0.3
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
