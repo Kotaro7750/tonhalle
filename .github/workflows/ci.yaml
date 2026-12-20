@@ -41,7 +41,7 @@ jobs:
         with:
           working_directory: frontend
           monorepo: false
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
