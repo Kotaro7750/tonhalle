@@ -1,6 +1,9 @@
 [tools]
 node = "24"
 
+[env]
+_.path = ["node_modules/.bin"]
+
 [tasks.dev]
 dir = "."
 run = "npm run dev"
