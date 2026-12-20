@@ -17,7 +17,7 @@ object_store_aws = "0.14"
 tokio-util = { version = "0.7", features = ["io-util"] }
 axum = "0.8"
 axum-extra = { version = "0.12", features = ["cookie"] }
-rsa = { version = "0.9", features = ["sha1"] }
+rsa = { version = "0.10", features = ["sha1"] }
 sha1 = "0.10"
 base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
