@@ -1,5 +1,5 @@
 [tools]
-rust = { version = "1.99", profile = "minimal", components = ["rustfmt", "clippy"] }
+rust = { version = "1.100", profile = "minimal", components = ["rustfmt", "clippy"] }
 uv = "latest"
 "pipx:schemathesis" = "latest"
 
