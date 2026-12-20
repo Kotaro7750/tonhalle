@@ -1,5 +1,5 @@
 import { defineConfig } from "oxfmt";
 
 export default defineConfig({
-  ignorePatterns: ["src/api/generated/**"]
+  ignorePatterns: ["src/api/generated/**"],
 });

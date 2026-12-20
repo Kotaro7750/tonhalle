@@ -1,5 +1,5 @@
-import { AspectRatio, Center } from '@chakra-ui/react'
-import { Disc3 } from './Icons'
+import { AspectRatio, Center } from "@chakra-ui/react";
+import { Disc3 } from "./Icons";
 
 export function RecordArt() {
   return (
@@ -8,5 +8,5 @@ export function RecordArt() {
         <Disc3 size="45%" />
       </Center>
     </AspectRatio>
-  )
+  );
 }

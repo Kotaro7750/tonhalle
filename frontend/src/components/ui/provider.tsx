@@ -1,7 +1,7 @@
-import { Box, ChakraProvider } from '@chakra-ui/react'
-import { ThemeProvider } from 'next-themes'
-import type { ReactNode } from 'react'
-import { system } from '../../theme'
+import { Box, ChakraProvider } from "@chakra-ui/react";
+import { ThemeProvider } from "next-themes";
+import type { ReactNode } from "react";
+import { system } from "../../theme";
 
 export function Provider({ children }: { children: ReactNode }) {
   return (
@@ -12,10 +12,12 @@ export function Provider({ children }: { children: ReactNode }) {
         defaultTheme="system"
         storageKey="tonhalle-theme"
         disableTransitionOnChange
-        scriptProps={{ type: 'text/plain' }}
+        scriptProps={{ type: "text/plain" }}
       >
-        <Box colorPalette="teal" minH="100dvh">{children}</Box>
+        <Box colorPalette="teal" minH="100dvh">
+          {children}
+        </Box>
       </ThemeProvider>
     </ChakraProvider>
-  )
+  );
 }
