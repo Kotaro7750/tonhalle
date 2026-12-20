@@ -12,3 +12,13 @@ pre-commit:
           - name: format
             run: npm run fmt -- --no-error-on-unmatched-pattern {staged_files}
             stage_fixed: true
+    - name: backend
+      root: "backend"
+      group:
+        jobs:
+          - name: lint
+            run: cargo clippy --locked --all-targets --all-features -- -D warnings
+            stage_fixed: true
+          - name: format
+            run: cargo fmt
+            stage_fixed: true
