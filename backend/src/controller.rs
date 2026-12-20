@@ -58,7 +58,10 @@ impl MusicController {
             .route("/artists/{artist_id}", get(Self::get_artist))
             .route("/releases", get(Self::list_releases))
             .route("/releases/{release_id}", get(Self::get_release))
-            .route("/releases/{release_id}/tracks/{track_id}", get(Self::get_track))
+            .route(
+                "/releases/{release_id}/tracks/{track_id}",
+                get(Self::get_track),
+            )
             .fallback(|| async { ControllerError::NotFound })
             .method_not_allowed_fallback(|| async { ControllerError::MethodNotAllowed })
             .with_state(self)
