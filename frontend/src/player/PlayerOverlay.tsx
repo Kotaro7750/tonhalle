@@ -1,12 +1,12 @@
 import { CloseButton, Drawer, Portal, VisuallyHidden } from '@chakra-ui/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Route, Routes, type Location } from 'react-router-dom'
 import { PlayerHandle } from './PlayerHandle'
 import { TrackPage } from '../pages/TrackPage'
 
 export function PlayerOverlay({ open, location, onClose }: { open: boolean; location: Location; onClose: () => void }) {
   const [lastLocation, setLastLocation] = useState(location)
-  useEffect(() => { if (open) setLastLocation(location) }, [open, location])
+  if (open && lastLocation !== location) setLastLocation(location)
 
   return (
     <Drawer.Root

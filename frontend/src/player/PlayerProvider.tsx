@@ -172,6 +172,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const nextTrack = state.queue[0] ?? (state.repeat === 'queue' ? state.history[0] ?? state.track : null)
     if (nextTrack) activateQueuedTrack(nextTrack)
   }
+  const seek = (time: number) => {
+    const element = audio.current
+    if (!element || !Number.isFinite(time) || !Number.isFinite(element.duration)) return
+    element.currentTime = Math.max(0, Math.min(time, element.duration))
+    syncTime()
+  }
+  const hasTrack = !!track
   const mediaPrevious = useEffectEvent(() => previous())
   const mediaNext = useEffectEvent(() => next())
   const mediaPlay = useEffectEvent(() => play())
@@ -181,12 +188,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!('mediaSession' in navigator)) return
     const session = navigator.mediaSession
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
-      ['play', track ? () => mediaPlay() : null],
-      ['pause', track ? () => mediaPause() : null],
+      ['play', hasTrack ? () => mediaPlay() : null],
+      ['pause', hasTrack ? () => mediaPause() : null],
       // iOS shares these buttons with track navigation; prefer previous/next for music.
       ['seekbackward', null],
       ['seekforward', null],
-      ['seekto', track ? (details) => { if (details.seekTime !== undefined) mediaSeek(details.seekTime) } : null],
+      ['seekto', hasTrack ? (details) => { if (details.seekTime !== undefined) mediaSeek(details.seekTime) } : null],
       ['previoustrack', canPrevious ? () => mediaPrevious() : null],
       ['nexttrack', canNext ? () => mediaNext() : null],
     ]
@@ -202,7 +209,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       for (const action of registered) session.setActionHandler(action, null)
     }
-  }, [!!track, canPrevious, canNext])
+  }, [hasTrack, canPrevious, canNext])
   const playQueue = () => {
     const state = usePlayer.getState()
     const first = state.history[0] ?? state.track ?? state.queue[0]
@@ -237,12 +244,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!element || !track) return
     if (!element.paused) element.pause()
     else play()
-  }
-  const seek = (time: number) => {
-    const element = audio.current
-    if (!element || !Number.isFinite(time) || !Number.isFinite(element.duration)) return
-    element.currentTime = Math.max(0, Math.min(time, element.duration))
-    syncTime()
   }
   const skip = (seconds: number) => {
     if (audio.current) seek(audio.current.currentTime + seconds)
