@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: CI
+
+on:
+  push:
+    branches:
+      - "main"
+  pull_request:
+    branches:
+      - "main"
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v4
+        id: changes
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
+    outputs:
+      backend: ${{ steps.changes.outputs.backend }}
+      frontend: ${{ steps.changes.outputs.frontend }}
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.frontend == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: frontend
+          monorepo: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+      - run: npm ci
+        name: Install dependencies
+        working-directory: frontend
+      - run: npm run fmt:check
+        name: Lint
+        working-directory: frontend
+      - run: npm run lint
+        name: Format
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        name: Install Playwright browsers
+        working-directory: frontend
+      - run: npm run test
+        name: Test
+        working-directory: frontend
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.backend == 'true'
+    steps: 
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: backend
+          monorepo: false
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - run: mise run check
+        name: Format and lint
+        working-directory: backend
+      - run: mise run test:full
+        name: Test
+        working-directory: backend
