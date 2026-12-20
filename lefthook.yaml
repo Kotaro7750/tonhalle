@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+pre-commit:
+  parallel: true
+  jobs:
+    - name: frontend
+      root: "frontend"
+      group:
+        jobs:
+          - name: lint
+            run: npm run lint:fix -- --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+          - name: format
+            run: npm run fmt -- --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
