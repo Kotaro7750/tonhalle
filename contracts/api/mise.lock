@@ -4,5 +4,6 @@ lockfile_version = 5
 
 [[tools."npm:@redocly/cli"]]
 version = "2.62.1"
+aube = { path = ".mise/locks/npm-redocly-cli/2.62.1", digest = "sha256:4296e76ec5a0c0104b942417c07bd6abdbe1b2449f4142f983f7e5f94ccc3b61" }
 backend = "npm:@redocly/cli"
 specifiers = ["latest"]

@@ -2,11 +2,14 @@
 lockfile = true
 minimum_release_age = "3d"
 
+[settings.npm]
+package_manager = "aube"
+
 [tools]
 "git-lfs" = "3.8.1"
 "lefthook" = "latest"
 "java" = { version = "openjdk" } # This is for openapi-generator-cli, which requires Java to run.
-"npm:@openapitools/openapi-generator-cli" = { version = "latest", npm_args = "--ignore-scripts=false"}
+"npm:@openapitools/openapi-generator-cli" = "latest"
 
 [hooks]
 postinstall = "lefthook install"

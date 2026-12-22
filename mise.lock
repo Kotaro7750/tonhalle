@@ -127,8 +127,6 @@ provenance = "github-attestations"
 
 [[tools."npm:@openapitools/openapi-generator-cli"]]
 version = "2.44.1"
+aube = { path = ".mise/locks/npm-openapitools-openapi-generator-cli/2.44.1", digest = "sha256:3f7547feb4580b4662d7027456fbd2f80701d8d0f757cf84b543f409b0ca1c73" }
 backend = "npm:@openapitools/openapi-generator-cli"
 specifiers = ["latest"]
-
-[tools."npm:@openapitools/openapi-generator-cli".options]
-npm_args = "--ignore-scripts=false"
