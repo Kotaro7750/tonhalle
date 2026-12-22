@@ -3,7 +3,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::{Engine, engine::general_purpose::STANDARD};
-use rsa::{Pkcs1v15Sign, RsaPrivateKey};
+use rsa::{Pkcs1v15Sign, PrivateKey};
 use sha1::{Digest, Sha1};
 
 use crate::{
@@ -42,7 +42,7 @@ pub(crate) struct CloudFrontContentAccessConfigurator {
     /// Identifier of the CloudFront public key.
     key_pair_id: String,
     /// Private key used to sign policies.
-    private_key: RsaPrivateKey,
+    private_key: PrivateKey,
     /// Resource pattern covered by the policy.
     resource_url: String,
     /// Policy lifetime in seconds.
@@ -57,7 +57,7 @@ impl CloudFrontContentAccessConfigurator {
     /// Constructs a signer for the configured resource and cookie scope.
     pub(crate) fn new(
         key_pair_id: String,
-        private_key: RsaPrivateKey,
+        private_key: PrivateKey,
         resource_url: String,
         validity_seconds: u64,
         cookie_domain: Option<String>,

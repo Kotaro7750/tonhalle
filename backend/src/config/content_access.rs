@@ -1,7 +1,7 @@
 //! Selects public delivery or CloudFront signed-cookie access.
 
 use clap::{Args, ValueEnum};
-use rsa::{RsaPrivateKey, pkcs8::DecodePrivateKey};
+use rsa::{PrivateKey, pkcs8::DecodePrivateKey};
 use std::sync::Arc;
 use url::Url;
 
@@ -170,7 +170,7 @@ impl CloudFrontConfig {
         let private_key = Self::required(&self.private_key, "private_key")?;
         let resource_url = Self::required(&self.resource_url, "resource_url")?;
         let validity_seconds = self.validity_seconds.expect("validated policy lifetime");
-        let private_key = RsaPrivateKey::from_pkcs8_pem(private_key)
+        let private_key = PrivateKey::from_pkcs8_pem(private_key)
             .map_err(|_| ContentAccessConfigError("invalid PKCS#8 private key".into()))?;
         Ok(Arc::new(CloudFrontContentAccessConfigurator::new(
             key_pair_id.into(),
