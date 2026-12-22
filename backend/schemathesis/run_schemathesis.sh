@@ -15,7 +15,7 @@ PID=$!
 trap 'kill $PID' EXIT
 
 COUNT=0
-LIMIT=30
+LIMIT=60
 until curl -f localhost:${PORT}/health > /dev/null 2>&1; do
   echo "Waiting for Tonhalle to start..."
 
