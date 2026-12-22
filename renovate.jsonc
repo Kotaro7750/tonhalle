@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
+  "minimumReleaseAge": "7d",
+  "packageRules": [
+    {
+      "description": "Disable updates for generated code",
+      "matchFileNames": [
+        "backend/openapi_generated/**",
+        "frontend/src/api/generated/**"
+      ],
+      "enabled": false
+    }
+  ]
+}
