@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   renovate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: renovatebot/github-action@v48.0.4
         with:

@@ -1,7 +1,7 @@
 [tools]
 rust = { version = "1.100", profile = "minimal", components = ["rustfmt", "clippy"] }
-uv = "latest"
-"pipx:schemathesis" = "latest"
+uv = "0.12.23"
+"pipx:schemathesis" = "4.35.3"
 
 [tasks.dev]
 dir = "."

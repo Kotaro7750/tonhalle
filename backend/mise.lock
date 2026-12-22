@@ -5,7 +5,7 @@ lockfile_version = 5
 [[tools."pipx:schemathesis"]]
 version = "4.35.3"
 backend = "pipx:schemathesis"
-specifiers = ["latest"]
+specifiers = ["4.35.3"]
 uv = { path = ".mise/locks/pipx-schemathesis/4.35.3", digest = "sha256:d1df542b081ae52b2ca34446bb6df64b41e929b3448588d1ef7f26000ff0be2e" }
 
 [[tools.rust]]
@@ -20,7 +20,7 @@ profile = "minimal"
 [[tools.uv]]
 version = "0.12.23"
 backend = "aqua:astral-sh/uv"
-specifiers = ["latest"]
+specifiers = ["0.12.23"]
 
 [tools.uv."platforms.linux-arm64"]
 checksum = "sha256:6524bd338177ed50d035d39354e12545e993bbeba2ecbddf0480c5b3a81d313f"

@@ -81,7 +81,7 @@ url = "https://download.java.net/java/GA/jdk27.0.1.1/c3a705caf5044be8aa0b09e62be
 [[tools.lefthook]]
 version = "2.3.3"
 backend = "aqua:evilmartians/lefthook"
-specifiers = ["latest"]
+specifiers = ["2.3.3"]
 
 [tools.lefthook."platforms.linux-arm64"]
 checksum = "sha256:fe05b520e4f56b548d11c628d3b6d10728d2f685e9f14456ee0d0e5e2de2b967"
@@ -129,4 +129,4 @@ provenance = "github-attestations"
 version = "2.44.1"
 aube = { path = ".mise/locks/npm-openapitools-openapi-generator-cli/2.44.1", digest = "sha256:3f7547feb4580b4662d7027456fbd2f80701d8d0f757cf84b543f409b0ca1c73" }
 backend = "npm:@openapitools/openapi-generator-cli"
-specifiers = ["latest"]
+specifiers = ["2.44.1"]
