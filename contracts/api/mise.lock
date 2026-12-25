@@ -3,7 +3,10 @@
 lockfile_version = 5
 
 [[tools."npm:@redocly/cli"]]
-version = "2.62.1"
-aube = { path = ".mise/locks/npm-redocly-cli/2.62.1", digest = "sha256:4296e76ec5a0c0104b942417c07bd6abdbe1b2449f4142f983f7e5f94ccc3b61" }
+version = "2.98.0"
+aube = { path = ".mise/locks/npm-redocly-cli/2.98.0", digest = "sha256:b3fafabb25e37d9a38eb54e77488a4035fb1fb5d2fb6101821970baab6d753ab" }
 backend = "npm:@redocly/cli"
-specifiers = ["2.62.1"]
+specifiers = ["2.98.0"]
+
+[tools."npm:@redocly/cli".provenance]
+repository = "github.com/Redocly/redocly-cli"
