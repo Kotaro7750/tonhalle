@@ -2,11 +2,95 @@
 
 lockfile_version = 5
 
+[[tools.pipx]]
+version = "1.21.8"
+backend = "aqua:pypa/pipx"
+specifiers = ["1.21.8"]
+unsupported_platforms = ["windows-x64"]
+
+[tools.pipx."platforms.linux-arm64"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
+[tools.pipx."platforms.linux-arm64-musl"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
+[tools.pipx."platforms.linux-x64"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
+[tools.pipx."platforms.linux-x64-musl"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
+[tools.pipx."platforms.macos-arm64"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
+[tools.pipx."platforms.macos-x64"]
+checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+
 [[tools."pipx:schemathesis"]]
 version = "4.35.3"
 backend = "pipx:schemathesis"
 specifiers = ["4.35.3"]
-uv = { path = ".mise/locks/pipx-schemathesis/4.35.3", digest = "sha256:d1df542b081ae52b2ca34446bb6df64b41e929b3448588d1ef7f26000ff0be2e" }
+
+[tools."pipx:schemathesis".options]
+uvx = "false"
+
+[[tools.python]]
+version = "3.13.18"
+backend = "core:python"
+specifiers = ["3.13"]
+
+[tools.python."platforms.linux-arm64"]
+checksum = "sha256:6ba18019c976442543df14609e3c8d32943a85dff417900cea3fc9290a61748d"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-arm64-musl"]
+checksum = "sha256:4e693dc43ad086c61369faea8cb04d71fd146bf0b1b886a65f74ad26910046a8"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-aarch64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64"]
+checksum = "sha256:ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64-musl"]
+checksum = "sha256:f093e613b828749f8c2bfc7eee4196a0bb1f45604f505d98a48ebe1d4d536f1d"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.macos-arm64"]
+checksum = "sha256:d48c41b0e03bb060c3a87e18b00e4b1947671fb0286fa6c9066e1637f40c82c8"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.macos-x64"]
+checksum = "sha256:f42a1c210e73a27dcbecb5bafc0ef6733b5d9f2606c73fc714ecef3e3428cfc0"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.windows-x64"]
+checksum = "sha256:8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+provenance = "github-attestations"
 
 [[tools.rust]]
 version = "1.100.1"
@@ -16,50 +100,3 @@ specifiers = ["1.100"]
 [tools.rust.options]
 components = "clippy,rustfmt"
 profile = "minimal"
-
-[[tools.uv]]
-version = "0.12.23"
-backend = "aqua:astral-sh/uv"
-specifiers = ["0.12.23"]
-
-[tools.uv."platforms.linux-arm64"]
-checksum = "sha256:6524bd338177ed50d035d39354e12545e993bbeba2ecbddf0480c5b3a81d313f"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232491"
-provenance = "github-attestations"
-
-[tools.uv."platforms.linux-arm64-musl"]
-checksum = "sha256:b536543cc4d50661986b165c76ee8aa9056e4fa332edcd153ff2e98760f9359b"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232500"
-provenance = "github-attestations"
-
-[tools.uv."platforms.linux-x64"]
-checksum = "sha256:9167d72b3319674b6303c4cbe071854bba13ebdf3d76b1a7cbdc175471fb66d6"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232628"
-provenance = "github-attestations"
-
-[tools.uv."platforms.linux-x64-musl"]
-checksum = "sha256:1cff8783850e794470aadb73f54b749542a511fc57b0ce6468b64bd3852e0ade"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232639"
-provenance = "github-attestations"
-
-[tools.uv."platforms.macos-arm64"]
-checksum = "sha256:50487ae565ccd96e499056b4674d438f4c53170202617b4c759defe0c6a1b544"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232483"
-provenance = "github-attestations"
-
-[tools.uv."platforms.macos-x64"]
-checksum = "sha256:960da44cb4b73685206ddd250b19e0a117fa41095710c1038f081f5cb613efb4"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232607"
-provenance = "github-attestations"
-
-[tools.uv."platforms.windows-x64"]
-checksum = "sha256:75d05de6762778c31ee183398de7dd15093fad0ed90b1f236d8205ea5ec00c90"
-url = "https://github.com/astral-sh/uv/releases/download/0.12.23/uv-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/608232617"
-provenance = "github-attestations"
