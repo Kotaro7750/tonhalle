@@ -2,7 +2,7 @@
 rust = { version = "1.100", profile = "minimal", components = ["rustfmt", "clippy"] }
 python = "3.13"
 pipx = "1.22.0"
-"pipx:schemathesis" = { version = "4.35.3", uvx = false }
+"pipx:schemathesis" = { version = "4.36.5", uvx = false }
 
 [tasks.dev]
 dir = "."
