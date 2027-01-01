@@ -1,5 +1,5 @@
 [tools]
-"npm:@redocly/cli" = "2.98.0"
+"npm:@redocly/cli" = "2.99.0"
 
 [tasks."dev"]
 description = "Preview OpenAPI specification"
