@@ -9,7 +9,7 @@ package_manager = "aube"
 "git-lfs" = "3.8.1"
 "lefthook" = "2.3.3"
 "java" = { version = "openjdk" } # This is for openapi-generator-cli, which requires Java to run.
-"npm:@openapitools/openapi-generator-cli" = "2.44.1"
+"npm:@openapitools/openapi-generator-cli" = "2.45.0"
 
 [hooks]
 postinstall = "lefthook install"

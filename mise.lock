@@ -126,7 +126,7 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/87
 provenance = "github-attestations"
 
 [[tools."npm:@openapitools/openapi-generator-cli"]]
-version = "2.44.1"
-aube = { path = ".mise/locks/npm-openapitools-openapi-generator-cli/2.44.1", digest = "sha256:3f7547feb4580b4662d7027456fbd2f80701d8d0f757cf84b543f409b0ca1c73" }
+version = "2.45.0"
+aube = { path = ".mise/locks/npm-openapitools-openapi-generator-cli/2.45.0", digest = "sha256:81466b79dd41f93f74f9bf201eaa863cf496886c1d1d060d4317daac625cd91b" }
 backend = "npm:@openapitools/openapi-generator-cli"
-specifiers = ["2.44.1"]
+specifiers = ["2.45.0"]
